@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Someone Already Lived This</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0f0e0c; }
+    .T { font-family: 'Playfair Display', Georgia, serif; }
+    .B { font-family: 'Source Serif 4', Georgia, serif; }
+    textarea:focus { outline: none; }
+    .btn { background:#c8a96e; color:#0f0e0c; border:none; padding:14px 32px; font-family:'Playfair Display',serif; font-size:15px; letter-spacing:.5px; cursor:pointer; transition:background .2s; width:100%; }
+    .btn:hover { background:#dbbf80; }
+    .btn:disabled { background:#3a3020; color:#5a4a30; cursor:not-allowed; }
+    .fb { background:transparent; border:1px solid #3a3530; color:#a89880; padding:10px 20px; font-family:'Source Serif 4',serif; font-size:13px; cursor:pointer; transition:all .2s; margin:0 6px; }
+    .fb:hover, .fb.on { border-color:#c8a96e; color:#c8a96e; background:rgba(200,169,110,.08); }
+    .alt { border:1px solid #1e1c18; padding:14px 16px; margin-top:10px; }
+    .ex { font-size:13px; color:#4a4035; padding:9px 0; border-bottom:1px solid #1a1815; cursor:pointer; transition:color .15s; font-family:'Source Serif 4',serif; line-height:1.6; }
+    .ex:hover { color:#9a8060; }
+    .fade { animation: fi .5s ease forwards; }
+    @keyframes fi { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+    const EPISODES = [
+      { id:1, show:"Degrassi: The Next Generation", episode:"Shout (Parts 1 & 2)", season:2, ep:"E03", streams:"Peacock", why:"Emma meets someone online who seems older and cool — and ends up in a situation she never expected. This episode doesn't look away from the confusion, the shame, or what it means to tell someone what happened.", tags:["sexual assault","older person","online","telling someone","shame","not my fault","secret","scared","groomed","abuse"] },
+      { id:2, show:"Sex Education", episode:"Season 1 Episode 1", season:1, ep:"E01", streams:"Netflix", why:"Nobody at school knows what they're doing when it comes to sex — they're all just pretending they do. This episode makes it okay to not know, to be confused, and to feel completely out of step with everyone around you.", tags:["sex","pressure","not knowing what is normal","embarrassment","first time","anxiety","fitting in","teenager","school","confused about sex"] },
+      { id:3, show:"Sex Education", episode:"Season 1 Episode 4", season:1, ep:"E04", streams:"Netflix", why:"Someone Maeve cares about is pressuring her in a relationship where the power isn't equal. This episode is about that specific confusion — when you like someone but something feels wrong.", tags:["sexual pressure","relationship pressure","not sure","saying no","consent","boyfriend","girlfriend","coercion","manipulation","pressure to have sex","boy wants sex"] },
+      { id:4, show:"Degrassi: The Next Generation", episode:"Whisper to a Scream", season:3, ep:"E04", streams:"Peacock", why:"Ellie's home life is falling apart and cutting has become the only thing that makes her feel in control. This episode understands that self-harm isn't about wanting to die — it's about needing relief when everything feels like too much.", tags:["self harm","cutting","hiding pain","home problems","parent alcoholism","coping","control","not knowing how to ask for help","secret","overwhelmed"] },
+      { id:5, show:"My Mad Fat Diary", episode:"Big Wide World", season:1, ep:"E01", streams:"Hulu", why:"Rae leaves a psychiatric facility and tries to re-enter teenage life without anyone knowing where she's been. This episode understands the exhaustion of managing a mental health history while trying to seem normal.", tags:["mental health","hiding it","psychiatric","depression","anxiety","hospital","stigma","pretending you're fine","body image","returning to normal","dealing with mental health"] },
+      { id:6, show:"My Mad Fat Diary", episode:"Glue", season:2, ep:"E05", streams:"Hulu", why:"Rae's relationship falls apart and she doesn't have the coping skills to handle it without hurting herself. For anyone whose heartbreak takes them somewhere dark — and who knows what they're doing isn't okay but can't stop.", tags:["breakup","heartbreak","self harm","dark place","not coping","relationship loss","spiral","first love","devastated","unhealthy coping","breakup sent me to dark place"] },
+      { id:7, show:"BoJack Horseman", episode:"The View from Halfway Down", season:6, ep:"E15", streams:"Netflix", why:"One of the most honest things TV has ever made about contemplating the end — and the things and people that pull you back.", tags:["suicidal thoughts","wanting to disappear","not wanting to be here","depression","end","loss of will","why go on","contemplating","darkness","holding on","thoughts of suicide"], sensitive:true, sensitiveNote:"If you're having thoughts of suicide or self-harm, please reach out. Call or text 988 to reach the Suicide and Crisis Lifeline anytime." },
+      { id:8, show:"One Day at a Time", episode:"This Is It", season:1, ep:"E13", streams:"Netflix", why:"Penelope hits a wall — the single mom, veteran, immigrant's daughter who has been holding everything together finally can't. This episode takes depression seriously without making it a tragedy.", tags:["depression","holding it together","single parent","asking for help","breaking down","caretaker","mental health","strength and exhaustion","finally cracking","been strong for everyone"] },
+      { id:9, show:"Euphoria", episode:"Pilot", season:1, ep:"E01", streams:"Max", why:"Rue just got out of rehab and doesn't feel better — she feels like she's watching herself from the outside. This episode captures what it's like to be struggling with substances while everyone around you expects you to be fixed.", tags:["addiction","drugs","alcohol","relapse","numb","escaping","peer pressure","using to cope","feeling broken","substance abuse","offered drugs"] },
+      { id:10, show:"BoJack Horseman", episode:"That's Too Much Man!", season:3, ep:"E11", streams:"Netflix", why:"BoJack and Sarah Lynn spend a night destroying themselves and it's played as fun until it isn't. This episode is for when you can see where things are heading and you keep going anyway.", tags:["self destruction","addiction","spiral","knowing better","can't stop","consequences","numbness","toxic relationship","enabling","hitting bottom","self destructive spiral"] },
+      { id:11, show:"Pose", episode:"Pilot", season:1, ep:"E01", streams:"Netflix", why:"Young people rejected by their families find something that works better — a chosen family built on survival and joy. This is for anyone who has been told who they are isn't acceptable and had to build belonging from scratch.", tags:["chosen family","rejection","LGBTQ","family rejection","belonging","found family","acceptance","community","starting over","family kicked me out"] },
+      { id:12, show:"One Day at a Time", episode:"Pride and Prejudice", season:2, ep:"E14", streams:"Netflix", why:"Elena comes out to her grandmother — and her grandmother's answer isn't what she hoped for. This episode is about loving someone who doesn't fully accept you yet, and what you do with that gap.", tags:["coming out","gay","lesbian","family rejection","acceptance","LGBTQ","religious family","love and rejection","not accepted","came out to family"] },
+      { id:13, show:"Transparent", episode:"Pilot", season:1, ep:"E01", streams:"Amazon Prime", why:"A parent comes out as transgender to adult children who thought they knew who their parent was. This episode is honest about the love and the disorientation happening at the same time.", tags:["coming out","transgender","family identity","parent coming out","acceptance","confusion","love and shock","identity shift","LGBTQ","family member came out"] },
+      { id:14, show:"Transparent", episode:"Best New Girl", season:2, ep:"E03", streams:"Amazon Prime", why:"Maura navigates the world as herself for the first time — with all the joy and fear that comes with that. For anyone in the middle of becoming who they actually are after a long time of not being able to.", tags:["transition","true self","LGBTQ","transgender","freedom and fear","coming out","identity","authenticity","new beginnings","finally being myself","living as myself"] },
+      { id:15, show:"Freaks and Geeks", episode:"Pilot", season:1, ep:"E01", streams:"Peacock", why:"Lindsay sits down with the freaks instead of the mathletes and everything shifts. This episode is about realizing the identity you have been performing isn't actually you — and the terrifying freedom of that.", tags:["not fitting in","identity","finding your people","high school","belong","outsider","who am I","changing friend groups","feel lost","don't belong"] },
+      { id:16, show:"My So-Called Life", episode:"Pilot", season:1, ep:"E01", streams:"Hulu", why:"Angela is in the middle of becoming someone her parents don't recognize yet — and she barely recognizes herself. This is for anyone right at the edge of leaving the version of themselves they grew up as.", tags:["growing up","changing","leaving behind who I was","parents don't understand","becoming someone new","identity shift","teenage independence","pulling away from home","who am I becoming","leaving childhood"] },
+      { id:17, show:"Atlanta", episode:"Juneteenth", season:1, ep:"E08", streams:"Hulu", why:"Earn and Van attend a party where they're expected to perform a version of themselves that doesn't fit. The episode is about code-switching exhaustion — the drain of managing everyone else's comfort.", tags:["code switching","identity","fitting in","race","performing","exhausting","authenticity","belonging","who do I have to be","social pressure","being someone different around different people"] },
+      { id:18, show:"Big Mouth", episode:"Ejaculation", season:1, ep:"E01", streams:"Netflix", why:"Andrew's body is doing things he didn't ask for and everyone else seems to be handling puberty fine. This episode is gloriously honest about how embarrassing and confusing it is when your body starts changing without your permission.", tags:["puberty","body changes","embarrassment","growing up","out of control body","bathroom","physical changes","teenager","awkward","body is changing"] },
+      { id:19, show:"Big Mouth", episode:"Jessi's Bat Mitzvah", season:1, ep:"E09", streams:"Netflix", why:"Jessi gets her period at the worst possible moment in front of everyone. This episode handles the specific mortification of your body betraying you publicly — and how the world keeps moving even when you want to disappear.", tags:["period","menstruation","embarrassment","body betrayal","public embarrassment","school","growing up","started my period","mortifying","first period"] },
+      { id:20, show:"This Is Us", episode:"The Best Washing Machine", season:1, ep:"E04", streams:"Peacock", why:"Kate's relationship with her body goes all the way back to her father — and this episode traces that line without judgment. For anyone whose body image is tangled up with something much older than the mirror.", tags:["body image","weight","self worth","parent","childhood","self acceptance","food","appearance","history of it","weight issues"] },
+      { id:21, show:"The Golden Girls", episode:"End of the Curse", season:1, ep:"E06", streams:"Hulu", why:"Blanche thinks she might be pregnant and the episode lets her feel everything about that — including complicated feelings about being a woman at this stage of life. For anyone navigating a body milestone they weren't ready for.", tags:["menopause","body change","aging body","womanhood","unexpected change","health","older woman","milestone","period changes","body going through change"] },
+      { id:22, show:"My So-Called Life", episode:"The Substitute", season:1, ep:"E06", streams:"Hulu", why:"Angela finally has an adult who seems to get her — and then the school shuts it down. It captures the frustration of feeling seen for the first time and having that taken away by people who think they know better.", tags:["teacher","authority","unfair","silenced","being misunderstood","school","adult","powerless","speaking up","being punished","teacher did something"] },
+      { id:23, show:"Abbott Elementary", episode:"Gifted Program", season:2, ep:"E08", streams:"Hulu", why:"A gifted program pulls one student out of the class and the kids left behind feel the sting of not being chosen. It's about what labels do — to the kids who get them and the ones who don't.", tags:["not chosen","gifted","smart kid","not smart enough","labeled","academic comparison","left behind","school","not picked","why not me","she got picked not me"] },
+      { id:24, show:"Gilmore Girls", episode:"The Deer Hunters", season:1, ep:"E04", streams:"Netflix", why:"Rory fails a test for the first time and her whole identity — the smart one, the good student — cracks. This episode is for anyone whose self-worth is tied to academic performance, and what happens the first time that slips.", tags:["failed test","bad grade","smart kid","academic identity","test","grade","school pressure","studying","disappointed in myself","grades define me","failed exam","worse grade than expected"] },
+      { id:25, show:"Freaks and Geeks", episode:"Tests and Breasts", season:1, ep:"E03", streams:"Peacock", why:"Daniel needs to pass a test and Lindsay is the smart one who could help him — but the episode quietly wrestles with what it feels like to be on either side of that gap. One of the most honest things the show does about academic pressure.", tags:["test","grade","better grade","academic pressure","smart","school pressure","feeling dumb","comparison at school","grades","homework","studying","exam"] },
+      { id:26, show:"Moesha", episode:"The Test", season:1, ep:"E08", streams:"Netflix", why:"Moesha's friend scores higher on a test and suddenly the dynamic between them shifts. This episode is right in the pocket of grade jealousy and friendship tension.", tags:["friend better grade","friend smarter","jealous of friend grade","test score","grade comparison","academic jealousy","friend got higher grade than me","best friend grade","feeling stupid next to friend"] },
+      { id:27, show:"Degrassi: The Next Generation", episode:"Mirror in the Sky", season:2, ep:"E01", streams:"Peacock", why:"Ashley comes back to school after a humiliating party incident and finds that her best friend has stepped into the social space she left behind. This episode is exactly about the specific ache of watching your friend move forward while you feel stuck.", tags:["jealous of friend","friend got ahead","left behind","best friend moved on","friend doing better","comparison","friend success","envy","social status","friend replaced me","friend better than me"] },
+      { id:28, show:"My So-Called Life", episode:"The Zit", season:1, ep:"E05", streams:"Hulu", why:"Angela and Sharon compare themselves to each other and to what they think they're supposed to look like. The episode is sharp about how girls weaponize comparison against themselves — and against each other.", tags:["comparing myself","jealous","comparison","friend looks better","she is better than me","competition between friends","envy","feeling less than","jealous of friend","why am I not like her"] },
+      { id:29, show:"Euphoria", episode:"The Next Episode", season:2, ep:"E02", streams:"Max", why:"Cassie watches Maddy get attention she wants — from the same person — and tries to become whatever she thinks will close that gap. This is about the consuming nature of comparison when it's tied to someone you love.", tags:["jealous","she is better","comparison","envy","wanting what someone else has","friend gets more attention","competitive","obsessive jealousy","why her not me","better than me"] },
+      { id:30, show:"Moesha", episode:"The List", season:1, ep:"E03", streams:"Netflix", why:"Someone made a list ranking girls and Moesha is on it. The episode gets at how rumors and labels get attached to you at school — and what it costs to fight them or ignore them.", tags:["rumors","reputation","labeled","gossip","school","unfair","judged","social pressure","list","slut shaming","people talking about me"] },
+      { id:31, show:"Degrassi: The Next Generation", episode:"Jagged Little Pill", season:1, ep:"E05", streams:"Peacock", why:"Ashley trusts her best friend with something private and it gets weaponized against her publicly. This episode is about the specific devastation of betrayal from the person who was supposed to have your back.", tags:["best friend betrayed me","friend told my secret","backstabbed","betrayal","trusted someone","friend turned on me","friend humiliated me","friendship betrayal","can't trust anyone","my best friend hurt me"] },
+      { id:32, show:"Freaks and Geeks", episode:"The Diary", season:1, ep:"E14", streams:"Peacock", why:"Sam reads something private and everything blows up — the episode is about what happens to trust when someone crosses a line they can't uncross.", tags:["friend betrayed me","trust broken","friendship falling apart","found out friend lied","betrayed by friend","friend wasn't who I thought","friendship over","best friend lied to me","can't forgive friend","lost a friend"] },
+      { id:33, show:"Moesha", episode:"The Clique", season:3, ep:"E02", streams:"Netflix", why:"Moesha's friend group turns on her over something small and suddenly she's on the outside of something she thought was solid. This is for the disorienting moment when people you counted on just aren't there anymore.", tags:["friend group turned on me","excluded","left out","friends abandoned me","social group rejected me","used to be friends","lost my friend group","backstabbed by friends","betrayed by clique","friends turned their backs"] },
+      { id:34, show:"Freaks and Geeks", episode:"Girlfriends and Boyfriends", season:1, ep:"E12", streams:"Peacock", why:"Nick falls hard for Lindsay and she doesn't feel the same way — and the episode is painfully honest about what it's like to be the one who cares more. This is for when someone you like just doesn't feel it back.", tags:["dumped","she doesn't like me","one sided","they don't feel the same","unrequited","girlfriend dumped me","she broke up with me","he doesn't like me","rejected by someone I like","breakup","didn't like me back","not into me"] },
+      { id:35, show:"Sex Education", episode:"Season 2 Episode 3", season:2, ep:"E03", streams:"Netflix", why:"Otis has feelings for someone who moves on — and he has to watch it happen up close. This episode sits with the specific helplessness of being rejected not because anything went wrong, but because feelings just weren't mutual.", tags:["dumped","rejected","she moved on","he moved on","they didn't like me","girlfriend","boyfriend","breakup","feelings not returned","not good enough","why don't they like me","she doesn't want me"] },
+      { id:36, show:"Scrubs", episode:"My Philosophy", season:2, ep:"E01", streams:"Peacock", why:"This episode understands the particular sting of rejection when you put yourself out there and it didn't land.", tags:["rejected","rejection","dumped","she didn't like me","not good enough","heartbreak","they didn't want me","turned down","felt unwanted","why didn't they like me","breakup","girlfriend dumped me","boyfriend dumped me"] },
+      { id:37, show:"Fleabag", episode:"Episode 1", season:2, ep:"E01", streams:"Amazon Prime", why:"Fleabag falls for someone she can't have — and the whole season is about wanting something that would require her to become someone different. For when you're in love with the wrong person and you know it.", tags:["forbidden love","wrong person","unrequited","can't have them","complicated feelings","love and loss","heartbreak","wanting what you can't have","in love with wrong person"] },
+      { id:38, show:"Gilmore Girls", episode:"Rory's Dance", season:1, ep:"E09", streams:"Netflix", why:"Lorelai and Rory have their first real fight — not about curfew but about trust, growing up, and two people who love each other and can't quite hear each other right now.", tags:["mother daughter","parent fight","trust","growing up","independence","misunderstood by parent","curfew","conflict","fight with mom","fight with dad","parent conflict"] },
+      { id:39, show:"Roseanne", episode:"Guilt by Disassociation", season:2, ep:"E02", streams:"Peacock", why:"Darlene is mortified when her working-class family collides with her school life. This episode understands class shame specifically — loving your family and being embarrassed by them at the same time.", tags:["embarrassed by family","class","shame","school","working class","parent embarrassment","guilt","fitting in","money","poverty","ashamed of where I come from"] },
+      { id:40, show:"This Is Us", episode:"Pilot", season:1, ep:"E01", streams:"Peacock", why:"Three people who share a birthday are all quietly wrestling with feeling like the odd one out in their own families. This episode understands that family belonging is complicated.", tags:["family","adoption","outsider","belonging","feeling different","siblings","parents","identity","not fitting in at home","odd one out in family"] },
+      { id:41, show:"The Bear", episode:"Fishes", season:2, ep:"E06", streams:"Hulu", why:"One Christmas dinner. Every family wound, every old resentment, every unspoken thing — all in one room. For anyone who dreads going home because they know exactly how it's going to go.", tags:["family","holidays","dysfunction","dread","family dinner","triggers","old wounds","siblings","parents","going home","holiday disaster","dreading family dinner"] },
+      { id:42, show:"Schitt's Creek", episode:"The Hospies", season:2, ep:"E11", streams:"Netflix", why:"The Roses are a mess in public again — and somehow come through it closer. This is for the moment you realize your impossible family might actually be yours, dysfunction and all.", tags:["family dysfunction","embarrassment","humor","acceptance","belonging","chaos","unconventional family","love despite everything","family is a disaster","my family embarrasses me"] },
+      { id:43, show:"Succession", episode:"Sad Sack Wasp Trap", season:1, ep:"E04", streams:"Max", why:"The Roy siblings tear each other apart competing for something none of them should want this badly. This is for sibling relationships where love and rivalry are completely inseparable.", tags:["sibling conflict","brother sister fight","sibling rivalry","competing with sibling","sibling jealousy","my brother did something","my sister did something","sibling hurt me","sibling relationship"] },
+      { id:44, show:"This Is Us", episode:"Memphis", season:1, ep:"E16", streams:"Peacock", why:"Three siblings who grew up together have completely different memories of the same childhood. For anyone whose sibling relationship is complicated by old wounds that never healed.", tags:["sibling conflict","brother","sister","sibling distance","different memories","grew up together differently","sibling resentment","sibling relationship","fighting with brother","fighting with sister"] },
+      { id:45, show:"Moesha", episode:"Steppin Out", season:2, ep:"E01", streams:"Netflix", why:"Moesha's stepmother is trying and Moesha keeps resisting — not because her stepmother is bad but because accepting her feels like a betrayal. For anyone navigating a blended family where love and loyalty are at war.", tags:["stepparent","blended family","loyalty","mother","resistance","accepting someone new","parent replacement","family change","stepmother","stepfather","can't accept stepmom"] },
+      { id:46, show:"Six Feet Under", episode:"Pilot", season:1, ep:"E01", streams:"Max", why:"The Fisher family loses the person who held everything together — suddenly — and has to figure out who they are without him. This is the episode for the immediate aftermath of loss, when everything is surreal.", tags:["sudden death","grief","loss","family falling apart","death","what do we do now","shock","parent death","bereavement","someone died suddenly"] },
+      { id:47, show:"Succession", episode:"Connor's Wedding", season:4, ep:"E03", streams:"Max", why:"The Roy children find out their father is dying while scattered across the world — and can't stop performing their family roles even in the middle of grief. For complicated grief about someone you had an unresolved relationship with.", tags:["complicated grief","difficult parent","dying parent","unresolved","complicated feelings","grief and anger","estrangement","love and resentment","complicated relationship with parent dying"] },
+      { id:48, show:"Pose", episode:"Love Is the Message", season:1, ep:"E08", streams:"Netflix", why:"The ballroom community loses someone and grieves together in a way that's both devastating and beautiful. For anyone who has lost someone and needed a space where that loss was fully witnessed.", tags:["grief","AIDS","loss","community grief","not allowed to grieve","chosen family","death of a friend","mourning","memorial","unrecognized loss","nobody acknowledges my grief"] },
+      { id:49, show:"Fleabag", episode:"Episode 1", season:1, ep:"E01", streams:"Amazon Prime", why:"Fleabag is making terrible decisions and using humor to stay just ahead of a grief she hasn't named yet. This is for when you know you're not okay but you're not ready to stop and feel it.", tags:["grief","guilt","avoidance","bad decisions","numbing yourself","humor as armor","self destructive","loss","not dealing with it","spiraling","know I'm not okay"] },
+      { id:50, show:"Parenthood", episode:"It Is What It Is", season:3, ep:"E04", streams:"Peacock", why:"A parent gets a cancer diagnosis and the family has to keep functioning while everything feels suspended. This episode is for the in-between — when someone you love is sick but not gone, and life refuses to pause.", tags:["parent has cancer","loved one sick","family member ill","not dying yet","cancer diagnosis","supporting sick parent","family illness","caregiver","scary diagnosis","holding it together while someone is sick"] },
+      { id:51, show:"This Is Us", episode:"Memphis", season:1, ep:"E16", streams:"Peacock", why:"Randall takes his biological father on a trip knowing it might be the last one — and the episode holds both the love and the grief of watching someone decline. For anyone accompanying a loved one through a slow goodbye.", tags:["loved one dying slowly","watching someone decline","terminal illness","slow goodbye","end of life","parent dying","saying goodbye","hospice","last days","family member terminal"] },
+      { id:52, show:"Schitt's Creek", episode:"New Car", season:3, ep:"E07", streams:"Netflix", why:"Johnny and Moira are talking but not really talking — two people in a long marriage who've drifted and don't know how to close the distance.", tags:["marriage","distance","long relationship","drifting apart","communication","not connecting","couple","growing apart","what happened to us","marriage problems"] },
+      { id:53, show:"Grace and Frankie", episode:"The End", season:1, ep:"E01", streams:"Netflix", why:"Grace and Frankie find out their husbands have been in love with each other for twenty years. This is for when the life you thought you had turns out to have been something different all along.", tags:["marriage ending","divorce","betrayal","husband","coming out","starting over","life falling apart","what do I do now","older woman","my marriage is over"] },
+      { id:54, show:"Grace and Frankie", episode:"The Vitamix", season:2, ep:"E03", streams:"Netflix", why:"Grace refuses to let aging mean shrinking. This episode is about the specific fight to stay yourself — independent, relevant, capable — when the world starts treating you like you should step back.", tags:["aging","independence","older woman","identity","feeling invisible","still relevant","nursing home","what comes next","fighting aging","losing independence"] },
+      { id:55, show:"The Golden Girls", episode:"The Audit", season:1, ep:"E12", streams:"Hulu", why:"Dorothy has to fight to be taken seriously — not because she's wrong but because of who people assume she is. The particular exhaustion of having to prove yourself over and over at an age when you shouldn't have to.", tags:["aging","invisible","dismissed","older","respect","taken seriously","wisdom ignored","retirement","still have something to offer","underestimated","feel invisible because of age"] },
+      { id:56, show:"Grace and Frankie", episode:"The Bender", season:3, ep:"E09", streams:"Netflix", why:"Grace and Frankie just live for a day, free of their responsibilities. For when you're a caretaker who has forgotten how to be a person — and someone has to remind you it's still allowed.", tags:["caretaker","lost yourself","no time for you","caregiver burnout","aging parent","self neglect","who am I outside of this","permission to exist","reclaiming yourself","taking care of everyone else"] },
+      { id:57, show:"BoJack Horseman", episode:"Time's Arrow", season:4, ep:"E11", streams:"Netflix", why:"We see the world through the deteriorating memory of someone with dementia — and suddenly the cruelty that shaped BoJack makes heartbreaking sense. For anyone trying to understand a difficult parent before it's too late.", tags:["dementia","aging parent","memory loss","caregiver","understanding a parent","family history","forgiveness","losing someone slowly","nursing home","difficult parent","parent declining"] },
+      { id:58, show:"The Bear", episode:"System", season:2, ep:"E07", streams:"Hulu", why:"Everyone in the kitchen is running on empty and the pressure finally breaks something. This is the episode for when you've been holding it together at work and suddenly you can't anymore.", tags:["work pressure","perfectionism","breaking point","high stress","burnout","team falling apart","expectations","failure","overwhelmed at work","pressure at work"] },
+      { id:59, show:"Abbott Elementary", episode:"Pilot", season:1, ep:"E01", streams:"Hulu", why:"Janine is doing important work that the system doesn't support, and she keeps choosing optimism anyway. This episode understands burnout and institutional failure — and the exhaustion of caring when nothing around you does.", tags:["burnout","undervalued","underpaid","work","system failing","doing your best","not appreciated","teacher","important work","powerless at work"] },
+      { id:60, show:"Scrubs", episode:"My Screw Up", season:3, ep:"E14", streams:"Peacock", why:"JD makes a mistake at work and someone pays for it. This episode is one of the best things TV has ever done with guilt — specifically the kind where you replay the moment over and over.", tags:["guilt","mistake","grief","regret","error","replaying it","loss","work mistake","responsibility","can't stop thinking about what I did"] },
+      { id:61, show:"Abbott Elementary", episode:"Student Transfer", season:2, ep:"E02", streams:"Hulu", why:"A student is tracked into a lower class based on assumptions — and the teachers have to decide whether to fight a system that never built for this kid. This episode is about being underestimated because of who you are.", tags:["racism","discriminated against","judged by race","not given a chance","stereotyped","treated differently","racial bias","school racism","underestimated","prejudice","treated unfairly because of who I am"] },
+      { id:62, show:"Atlanta", episode:"B.A.N.", season:1, ep:"E07", streams:"Hulu", why:"A satirical episode that dissects how Black identity gets debated, reduced, and commodified by people who aren't living it. For anyone who's had their identity turned into a talking point by people who don't get it.", tags:["racism","racial identity","Black","being reduced to a stereotype","microaggression","people don't get it","identity debated","race and identity","exhausted by racism","having to explain yourself"] },
+      { id:63, show:"Roseanne", episode:"Toto We're Not in Kansas Anymore", season:5, ep:"E01", streams:"Peacock", why:"The Conners face another financial hit and have to figure out how to keep the family together on less than nothing. One of the most honest shows ever made about what money stress actually feels like inside a family.", tags:["money problems","financial stress","can't pay bills","broke","poverty","lost job","laid off","financial anxiety","struggling financially","not enough money","debt","can't afford it"] },
+      { id:64, show:"Schitt's Creek", episode:"Pilot", season:1, ep:"E01", streams:"Netflix", why:"A family loses everything overnight and has to figure out who they are without money defining them. This is for anyone whose financial security just disappeared and who doesn't know how to exist without it.", tags:["lost everything","financial ruin","lost job","bankruptcy","starting over financially","money gone","lost my lifestyle","financial collapse","humbling","identity and money","job loss"] },
+      { id:65, show:"Black Mirror", episode:"Nosedive", season:3, ep:"E01", streams:"Netflix", why:"A woman's entire life is organized around her social rating and the anxiety of managing how others perceive her online. For anyone who feels trapped by their own social media presence and the performance it requires.", tags:["social media anxiety","caring what people think online","social media performance","likes","followers","online validation","social media pressure","can't stop checking","social media obsession","online image"] },
+      { id:66, show:"Degrassi: The Next Generation", episode:"Heart of Glass", season:9, ep:"E07", streams:"Peacock", why:"A private image gets shared without consent and the fallout is immediate and public. This episode is for anyone dealing with something personal going viral in their school or social circle.", tags:["image shared without consent","screenshot shared","private thing made public","cyberbullying","sexting","photo shared","humiliated online","revenge","private image","online harassment","sent something I shouldn't have"] },
+      { id:67, show:"Degrassi: The Next Generation", episode:"Secrets and Lies", season:3, ep:"E14", streams:"Peacock", why:"Manny has to deal with an unexpected pregnancy and the episode doesn't flinch from the reality of the decision she faces. This is for anyone navigating a pregnancy scare or unexpected pregnancy and the weight of every option.", tags:["pregnancy scare","pregnant","unexpected pregnancy","might be pregnant","pregnancy test","scared I'm pregnant","what do I do","abortion","options","teen pregnancy","missed period scared"] },
+      { id:68, show:"Sex Education", episode:"Season 1 Episode 2", season:1, ep:"E02", streams:"Netflix", why:"A pregnancy scare ripples through multiple characters and every person involved handles it differently. For anyone sitting with the fear of possibly being pregnant and not knowing who to tell or what to do.", tags:["pregnancy scare","might be pregnant","scared pregnant","pregnancy test","missed period","what if I'm pregnant","telling someone I'm pregnant","pregnancy options","scared about pregnancy","unplanned pregnancy"] },
+      { id:69, show:"Parenthood", episode:"Pilot", season:1, ep:"E01", streams:"Peacock", why:"Kids in the Braverman family are dealing with parents who split — and the ways it reshapes every relationship in ways nobody planned for. For anyone navigating their parents' divorce.", tags:["parents divorcing","parents split up","my parents are getting divorced","family breaking up","parents separating","caught between parents","divorce","parents don't live together","family falling apart","my family split up"] },
+      { id:70, show:"Once and Again", episode:"Pilot", season:1, ep:"E01", streams:"Amazon Prime", why:"Two sets of kids watch their parents start over after divorce — and the resentment, hope, and confusion is handled without easy answers. For anyone whose family structure just changed and nobody asked how you felt.", tags:["parents divorced","parent dating again","new family","parent has new partner","my parents split","dealing with divorce","parent moved out","choosing sides","parents fighting","family broken up","divorce kid"] },
+      { id:71, show:"Gilmore Girls", episode:"Unto the Breach", season:7, ep:"E21", streams:"Netflix", why:"Rory is about to graduate and leave and neither she nor Lorelai knows how to let it happen. This is for the terrifying moment right before leaving home — when you want to go and can't imagine going at the same time.", tags:["leaving home","going to college","leaving for the first time","scared to leave","growing up","independence","leaving parents","moving out","graduation","afraid to leave","excited and scared to leave"] },
+      { id:72, show:"Felicity", episode:"Pilot", season:1, ep:"E01", streams:"Amazon Prime", why:"Felicity changes her entire college plan on impulse and has to live with it — alone, in a new city, with no map. This is for anyone who just landed somewhere new for college and the reality of it is hitting differently than expected.", tags:["college","first year","away from home","alone for first time","new city","college anxiety","homesick","starting college","don't know anyone at college","independence for first time","college is overwhelming"] },
+      { id:73, show:"Freaks and Geeks", episode:"Carded and Discarded", season:1, ep:"E10", streams:"Peacock", why:"A new girl arrives and immediately fits in better with the Geeks than Sam does — and Sam can't figure out why it hurts so much. This episode is for the specific sting of being outpaced socially by someone newer.", tags:["new school","starting over","don't know anyone","moved","new place","rebuilding socially","no friends yet","someone else fitting in better","new town","starting over socially"] },
+      { id:74, show:"Schitt's Creek", episode:"Pilot", season:1, ep:"E01", streams:"Netflix", why:"The Roses arrive somewhere they never chose and have to build a life with people they have nothing in common with. This is for the particular difficulty of starting over somewhere you didn't pick.", tags:["moved somewhere new","don't belong here","new town","didn't choose this","forced to start over","new community","outsider in new place","don't know anyone here","relocated","new city"] },
+      { id:75, show:"Parenthood", episode:"Pilot", season:1, ep:"E01", streams:"Peacock", perspective:"parent", why:"The Braverman parents each have a kid going through something they don't fully understand — and none of them quite know how to help without making it worse. This episode is for the specific helplessness of loving a teenager who won't let you in.", tags:["my daughter","my son","teenager","puberty","won't talk to me","parent of teen","child pulling away","teen mood","don't understand my kid","parenting teenager","my child changed"] },
+      { id:76, show:"Parenthood", episode:"The Talk", season:2, ep:"E03", streams:"Peacock", perspective:"parent", why:"A parent has to have a conversation with their teenager they've been dreading — and completely botches it the first time. This episode is honest about how hard it is to say the right thing to a kid who doesn't want to hear it.", tags:["my daughter mad at me","teenager angry","daughter puberty","how do I talk to my teenager","my kid won't listen","parenting puberty","teen attitude","my daughter is always mad","teenager mood swings","daughter angry at me"] },
+      { id:77, show:"Gilmore Girls", episode:"Rory's Dance", season:1, ep:"E09", streams:"Netflix", perspective:"parent", why:"Lorelai realizes she's been so focused on being Rory's best friend that she forgot to be her mom — and Rory's growing up whether Lorelai's ready or not. For parents who feel like they're suddenly on the outside of their child's life.", tags:["my daughter growing up","daughter pulling away","teenager won't talk to me","my daughter changed","parent daughter relationship","losing connection with daughter","daughter after puberty","daughter mad at me","can't reach my daughter"] },
+      { id:78, show:"Big Mouth", episode:"Everybody Bleeds", season:2, ep:"E01", streams:"Netflix", perspective:"parent", why:"Jessi's mom struggles to connect with her daughter around her period and growing up. For parents who want to help their daughter through puberty but don't know how to bridge the gap.", tags:["my daughter started puberty","daughter period","daughter body changes","how to talk to daughter about puberty","my daughter is moody","daughter won't talk to me about growing up","helping daughter puberty","daughter teen years","daughter emotional"] },
+      { id:79, show:"Once and Again", episode:"Pilot", season:1, ep:"E01", streams:"Amazon Prime", perspective:"parent", why:"A divorced parent navigates kids who are angry, grieving, and taking it out on the person most available. This is for parents absorbing their child's big feelings and wondering if it will ever feel normal again.", tags:["my daughter takes it out on me","teenager blames me","my kid is angry at me","child anger after divorce","my daughter is mad at me all the time","absorbing teen anger","my daughter acts out","why is my teenager so angry","teen anger directed at parent","daughter blames me"] },
+      { id:80, show:"Schitt's Creek", episode:"The Barbecue", season:5, ep:"E04", streams:"Netflix", perspective:"parent", why:"Moira tries to connect with her adult kids and keeps missing. For parents who love their kids and can't figure out why every interaction feels like they're failing.", tags:["my kid is angry at me","can't do anything right with my teenager","daughter mad at everything I do","nothing I do is right","parenting teen","teenager pushing me away","my child resents me","failing as a parent","my teenager hates me"] },
+      { id:81, show:"Hannah Montana", episode:"Miley Gets Checed Out", season:1, ep:"E07", streams:"Disney+", why:"Miley is living a double life and the effort of keeping both sides separate is exhausting. This one is for anyone hiding something major about who they are.", tags:["double life","hiding yourself","secret identity","keeping secrets","exhausting","who am I really","masks","pretending","authenticity"] },
+      { id:82, show:"The Sopranos", episode:"The Test Dream", season:5, ep:"E11", streams:"Max", why:"Tony can't escape who he is — not in waking life and not in his dreams. For when you feel trapped by your own history and wonder if people like you actually get to change.", tags:["trapped","past","identity","change","can't escape","history","patterns","father","cycles","trapped by who I am","can I change","defined by my past"] },
+      { id:83, show:"Succession", episode:"Nobody Is Ever Missing", season:1, ep:"E10", streams:"Max", why:"Siobhan tries to broker a deal between her brothers and her father that will never go the way she hopes. For when you're the one in the family who keeps trying to hold it all together — and realizing that's not actually your job.", tags:["family mediator","middle child","keeping peace","family conflict","not your job","exhausted","trying to fix family","sibling conflict","parent conflict","always the peacekeeper"] },
+      { id:84, show:"Succession", episode:"Sad Sack Wasp Trap", season:1, ep:"E04", streams:"Max", why:"The Roy kids compete for their father's attention in ways that are funny and painful. For anyone who grew up competing for a parent's approval and still carries it into adult life.", tags:["approval","parent","competition","not enough","earning love","validation","childhood wounds","adult children","trying to get parent approval","never good enough for parent"] },
+      { id:85, show:"Atlanta", episode:"Woods", season:2, ep:"E08", streams:"Hulu", why:"Alfred nearly dies and comes back wanting something different. For when a crisis — health, accident, near miss — suddenly makes everything that felt important feel less so.", tags:["near death","wake up call","perspective shift","crisis","what matters","accident","violence","trauma","changed after something happened","can't go back to normal"] },
+      { id:86, show:"Six Feet Under", episode:"In Case of Rapture", season:4, ep:"E01", streams:"Max", why:"A character faces a health scare and can't stop asking if the life they've built was the right one — the feeling that it's later than you thought and the life you meant to live is still waiting.", tags:["mortality","health scare","regret","what have I done with my life","time running out","life choices","illness","fear","reassessing","scared about health"] },
+      { id:87, show:"Schitt's Creek", episode:"Open Mic", season:3, ep:"E09", streams:"Netflix", why:"David is about to do something vulnerable in public and he's terrified. This episode captures the particular exposure of putting yourself out there — and what it means when someone shows up for you anyway.", tags:["vulnerability","fear of exposure","creative risk","being seen","support","embarrassment","opening up","taking a chance","performance anxiety","scared to be vulnerable"] },
+      { id:88, show:"Ted Lasso", episode:"Biscuits", season:1, ep:"E01", streams:"Apple TV+", why:"Ted walks into a world that's cynical, hostile, and designed to break him — and he just keeps choosing to believe in people anyway. For anyone exhausted by the cynicism of everything around them and wondering if optimism is even still an option.", tags:["world feels bad","everything is negative","cynicism","doom","exhausted by news","pessimism","world is awful","hard to stay positive","negativity everywhere","wanting to believe in people","optimism feels naive"] },
+      { id:89, show:"The Good Place", episode:"Everything Is Fine", season:1, ep:"E01", streams:"Netflix", why:"A show that takes seriously the question of how to be a good person when the systems around you make it almost impossible — and finds genuine comedy and hope in the attempt. For anyone feeling morally overwhelmed by how broken everything seems.", tags:["world is broken","how do I be good","systems are failing","moral overwhelm","existential","trying to do right","world feels hopeless","society failing","what's the point"] },
+      { id:90, show:"The Good Place", episode:"The Trolley Problem", season:2, ep:"E06", streams:"Netflix", why:"The characters wrestle with the fact that doing good in a complicated world is genuinely hard — and being aware of all the ways things are wrong doesn't make it easier to fix them. For anyone paralyzed by how much is broken.", tags:["overwhelmed by world problems","too much bad news","paralyzed","don't know what to do","world problems","helpless","aware of everything wrong","can't fix it all","moral paralysis","news anxiety"] },
+      { id:91, show:"Parks and Recreation", episode:"Leslie and Ben", season:5, ep:"E14", streams:"Peacock", why:"Leslie has fought the broken system long enough to know it doesn't get fixed overnight — and she keeps going anyway. For anyone who cares about the world, is exhausted by how little seems to change, and needs a reminder that showing up still matters.", tags:["world feels hopeless","nothing changes","broken system","news cycle","political anxiety","exhausted by it all","does anything matter","wanting to give up","but still trying","civic exhaustion","burnout from caring"] },
+      { id:92, show:"Black Mirror", episode:"The Entire History of You", season:1, ep:"E03", streams:"Netflix", why:"A couple tears each other apart because they can't stop consuming and replaying information that was making them miserable. This episode is about what happens when you can't look away from things that are hurting you — and the cost of constant consumption.", tags:["doom scrolling","can't stop watching news","information overload","consuming bad news","can't look away","media anxiety","news cycle","constant bad news","phone anxiety","obsessively checking"] },
+      { id:93, show:"Ted Lasso", episode:"Do the Right-est Thing", season:2, ep:"E07", streams:"Apple TV+", why:"The show at its most honest about how hard it is to stay hopeful when the world keeps pushing back. For anyone who wants to believe things can get better but keeps getting evidence to the contrary.", tags:["world feels bad","anxious about world","bummed out","depressed about news","everything going wrong","world anxiety","state of the world","news depression","global anxiety","world is scary right now","doom","dread"] },
+      { id:94, show:"Shrinking", episode:"Pilot", season:1, ep:"E01", streams:"Apple TV+", why:"A therapist stops pretending he's fine and starts saying exactly what he thinks — and the honesty, though messy, starts to crack something open. For anyone who's been quietly carrying anxiety and dread and is tired of pretending it's manageable.", tags:["anxiety","bummed out","depressed","carrying it alone","world feels heavy","overwhelmed","not okay","everything is too much","low grade dread","world weighing on me","anxious and depressed","can't shake it"] },
+      { id:95, show:"Schitt's Creek", episode:"Open Mic", season:3, ep:"E09", streams:"Netflix", why:"David is about to do something vulnerable in public and he's terrified. This episode captures the particular exposure of putting yourself out there — and what it means when someone shows up for you anyway.", tags:["vulnerability","fear of exposure","creative risk","being seen","scared to be vulnerable","performance anxiety","opening up"] },
+    ];
+
+    const SUPABASE_URL = "https://ifhcxrixbovgizwmaqwi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_fjE1H_vCYdhGEgs0Rjn-SA_uQIYhee4";
+    const SESSION_ID = Math.random().toString(36).slice(2);
+
+    async function logEvent(data) {
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/events`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify({ session_id: SESSION_ID, ...data })
+        });
+      } catch(e) { console.warn("Log failed", e); }
+    }
+
+    const STOP_WORDS = new Set(["the","and","with","that","this","have","from","they","been","were","what","when","where","about","their","there","which","would","could","should","because","everything","something","anything","nothing","like","just","really","very","also","even","some","more","than","then","into","over","only","much","such","most","other","going","things","stuff","people","elon","musk","tesla","cybertruck","global","warming","crashes","crash","etcetera","etc","kind","kinda","little","lately","recently","these","those","every","always","never"]);
+
+    function detectPerspective(query) {
+      const q = query.toLowerCase();
+      const signals = ["my daughter","my son","my kid","my child","my teenager","my teen","my stepson","my stepdaughter","my students","my student","as a parent","as a mom","as a dad","i'm a parent","i am a parent","my kids","my children","my toddler","my baby","my little one"];
+      return signals.some(s => q.includes(s)) ? "parent" : "self";
+    }
+
+    function scoreEpisode(ep, query, perspective) {
+      const q = query.toLowerCase();
+      const words = q.split(/\s+/).map(w => w.replace(/[^a-z]/g,"")).filter(w => w.length > 3 && !STOP_WORDS.has(w));
+      let score = 0;
+      for (const tag of ep.tags) {
+        if (q.includes(tag)) score += 8;
+        else for (const word of words) {
+          if (tag.includes(word) || word.includes(tag.split(" ")[0])) score += 1;
+        }
+      }
+      if (perspective === "parent" && ep.perspective === "parent") score += 6;
+      if (perspective === "self" && ep.perspective === "parent") score -= 4;
+      return score;
+    }
+
+    function findMatches(query) {
+      const perspective = detectPerspective(query);
+      const scored = EPISODES.map(ep => ({ ep, score: scoreEpisode(ep, query, perspective) }));
+      scored.sort((a, b) => b.score - a.score);
+      const top = scored.filter(s => s.score > 0);
+      if (!top.length) return null;
+      const best = top[0].score;
+      const alts = top.slice(1).filter(s => s.score >= Math.max(3, best * 0.4)).slice(0, 2);
+      return { primary: top[0].ep, alternates: alts.map(s => s.ep), perspective };
+    }
+
+    function App() {
+      const [input, setInput] = useState("");
+      const [result, setResult] = useState(null);
+      const [feedback, setFeedback] = useState(null);
+      const [phase, setPhase] = useState("input");
+
+      const handleSubmit = () => {
+        if (!input.trim()) return;
+        const match = findMatches(input);
+        setResult(match);
+        setFeedback(null);
+        setPhase("result");
+        if (match) {
+          logEvent({ query: input, primary_episode: match.primary?.episode, primary_show: match.primary?.show, alternates: match.alternates?.map(e => e.show + " - " + e.episode).join(" | "), feedback: null, promoted_to: null });
+        }
+      };
+
+      const handleReset = () => { setInput(""); setResult(null); setFeedback(null); setPhase("input"); };
+
+      const handlePromote = (ep) => {
+        setResult(prev => ({ ...prev, primary: ep, alternates: [prev.primary, ...prev.alternates.filter(a => a.id !== ep.id)].slice(0, 2) }));
+        setFeedback(null);
+        logEvent({ query: input, primary_episode: result?.primary?.episode, primary_show: result?.primary?.show, alternates: null, feedback: "promoted_alternate", promoted_to: ep.show + " - " + ep.episode });
+      };
+
+      const handleFeedback = (val) => {
+        setFeedback(val);
+        logEvent({ query: input, primary_episode: result?.primary?.episode, primary_show: result?.primary?.show, alternates: null, feedback: val, promoted_to: null });
+      };
+
+      const primary = result?.primary;
+      const alternates = result?.alternates || [];
+
+      const EXAMPLES = [
+        "My best friend got a better grade than me and I feel jealous",
+        "This boy keeps pressuring me to have sex",
+        "I think my girlfriend has been hitting me",
+        "I've been married 30 years and I think I might be gay",
+        "My mom and I had a huge fight and things feel broken",
+        "The news cycle is making me stressed out and anxious",
+        "I started my period at the worst possible time",
+        "My daughter is always mad at me since puberty",
+      ];
+
+      return (
+        <div style={{minHeight:"100vh",background:"#0f0e0c",color:"#e8e0d0",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"24px 16px"}}>
+          <div style={{maxWidth:540,width:"100%"}}>
+
+            <div style={{textAlign:"center",marginBottom:40}}>
+              <div className="T" style={{fontSize:11,letterSpacing:4,color:"#c8a96e",textTransform:"uppercase",marginBottom:10}}>Someone Already Lived This</div>
+              {phase === "input" && <div className="B" style={{fontSize:13,color:"#5a5045",lineHeight:1.8}}>Whatever you're going through, a TV character already lived it.</div>}
+            </div>
+
+            {phase === "input" && (
+              <div className="fade">
+                <div style={{border:"1px solid #2a2520",marginBottom:12}}>
+                  <textarea value={input} onChange={e => setInput(e.target.value)}
+                    onKeyDown={e => { if (e.key==="Enter" && !e.shiftKey && input.trim()) { e.preventDefault(); handleSubmit(); }}}
+                    placeholder="What's going on?"
+                    style={{width:"100%",background:"transparent",border:"none",color:"#e8e0d0",fontFamily:"'Source Serif 4',Georgia,serif",fontSize:17,lineHeight:1.7,padding:"20px",resize:"none",minHeight:110}}
+                    rows={3}
+                  />
+                </div>
+                <button className="btn" onClick={handleSubmit} disabled={!input.trim()}>Find My Episode →</button>
+                <div style={{marginTop:36,borderTop:"1px solid #1a1815",paddingTop:20}}>
+                  <div className="B" style={{fontSize:10,color:"#3a3530",letterSpacing:2,textTransform:"uppercase",marginBottom:14}}>Others have searched for</div>
+                  {EXAMPLES.map((ex,i) => <div key={i} className="ex" onClick={() => setInput(ex)}>"{ex}"</div>)}
+                </div>
+              </div>
+            )}
+
+            {phase === "result" && (
+              <div className="fade">
+                <div className="B" style={{fontSize:13,color:"#4a4035",fontStyle:"italic",marginBottom:24,paddingLeft:14,borderLeft:"2px solid #2a2520",lineHeight:1.7}}>
+                  "{input}"
+                  {result?.perspective === "parent" && (
+                    <span style={{display:"inline-block",marginLeft:10,fontSize:10,letterSpacing:1.5,textTransform:"uppercase",color:"#c8a96e",fontStyle:"normal",border:"1px solid #c8a96e",padding:"2px 7px",verticalAlign:"middle"}}>Parent view</span>
+                  )}
+                </div>
+
+                {!result ? (
+                  <div style={{textAlign:"center"}}>
+                    <div className="B" style={{fontSize:15,color:"#7a6a55",lineHeight:1.8,marginBottom:24}}>We don't have an episode for that yet — try describing the feeling behind it differently.</div>
+                    <button className="btn" onClick={handleReset}>Try Again</button>
+                  </div>
+                ) : (
+                  <>
+                    {primary?.sensitive && (
+                      <div style={{border:"1px solid #5a2020",padding:16,marginBottom:20,background:"rgba(90,20,20,.1)"}}>
+                        <div className="B" style={{fontSize:13,color:"#c08070",lineHeight:1.7}}>{primary.sensitiveNote}</div>
+                      </div>
+                    )}
+                    <div style={{border:"1px solid #3a3020",padding:26,background:"rgba(200,169,110,.025)",marginBottom:8}}>
+                      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:14}}>
+                        <div>
+                          <div className="T" style={{fontSize:17,color:"#e8e0d0",marginBottom:3}}>{primary?.show}</div>
+                          <div className="B" style={{fontSize:12,color:"#c8a96e"}}>"{primary?.episode}" · S{primary?.season} {primary?.ep}</div>
+                        </div>
+                        <div style={{textAlign:"right"}}>
+                          <div style={{fontSize:9,color:"#3a3530",letterSpacing:1.5,textTransform:"uppercase"}}>Streams on</div>
+                          <div className="B" style={{fontSize:12,color:"#6a5a45"}}>{primary?.streams}</div>
+                        </div>
+                      </div>
+                      <div className="B" style={{fontSize:15,color:"#b0a088",lineHeight:1.85}}>{primary?.why}</div>
+                    </div>
+
+                    <button className="btn" style={{marginBottom:22}}>Watch on {primary?.streams} →</button>
+
+                    {!feedback ? (
+                      <div style={{textAlign:"center",marginBottom:24}}>
+                        <div className="B" style={{fontSize:11,color:"#3a3530",marginBottom:10,letterSpacing:1}}>DID THIS FEEL RIGHT?</div>
+                        <button className={`fb${feedback==="yes"?" on":""}`} onClick={() => handleFeedback("yes")}>Yes, this is it</button>
+                        <button className={`fb${feedback==="no"?" on":""}`} onClick={() => handleFeedback("no")}>Not quite</button>
+                      </div>
+                    ) : (
+                      <div className="fade" style={{textAlign:"center",marginBottom:24}}>
+                        <div className="B" style={{fontSize:13,color:"#5a5045",fontStyle:"italic"}}>
+                          {feedback === "yes" ? "Good. Go watch it." : "Fair enough — try rewording it and search again."}
+                        </div>
+                      </div>
+                    )}
+
+                    {alternates.length > 0 && (
+                      <div>
+                        <div style={{fontSize:10,color:"#2a2520",letterSpacing:2,textTransform:"uppercase",marginBottom:8}}>Also worth considering</div>
+                        {alternates.map(ep => (
+                          <div key={ep.id} className="alt">
+                            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:6}}>
+                              <div>
+                                <div className="T" style={{fontSize:13,color:"#7a6a50",marginBottom:2}}>{ep.show}</div>
+                                <div className="B" style={{fontSize:11,color:"#4a3a28"}}>"{ep.episode}" · S{ep.season} {ep.ep} · {ep.streams}</div>
+                              </div>
+                              <button onClick={() => handlePromote(ep)} style={{background:"transparent",border:"1px solid #3a3020",color:"#c8a96e",fontSize:10,fontFamily:"'Source Serif 4',serif",letterSpacing:1,padding:"5px 10px",cursor:"pointer",whiteSpace:"nowrap",marginLeft:10,flexShrink:0}}>
+                                Better match ↑
+                              </button>
+                            </div>
+                            <div className="B" style={{fontSize:13,color:"#7a6a55",lineHeight:1.75}}>{ep.why}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div style={{textAlign:"center",marginTop:28}}>
+                      <button onClick={handleReset} style={{background:"transparent",border:"none",color:"#2a2520",fontSize:11,fontFamily:"'Source Serif 4',serif",letterSpacing:2,textTransform:"uppercase",cursor:"pointer",textDecoration:"underline"}}>
+                        Search again
+                      </button>
+                    </div>
+                    <div style={{textAlign:"center",marginTop:20}}>
+                      <div className="B" style={{fontSize:10,color:"#2a2520",lineHeight:1.6}}>Anonymous search data may be used to improve recommendations.</div>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
